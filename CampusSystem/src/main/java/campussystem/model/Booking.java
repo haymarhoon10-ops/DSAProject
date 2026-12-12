@@ -1,4 +1,4 @@
-package com.mycompany.campussystem.model;
+package campussystem.model;
 
 /** A booking created from a request. */
 public class Booking {

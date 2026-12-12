@@ -1,4 +1,4 @@
-package com.mycompany.campussystem.model;
+package campussystem.model;
 
 /** A building on campus. It is a vertex in the campus graph. */
 public class Building {

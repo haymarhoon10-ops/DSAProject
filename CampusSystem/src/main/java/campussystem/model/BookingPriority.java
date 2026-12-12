@@ -1,4 +1,4 @@
-package com.mycompany.campussystem.model;
+package campussystem.model;
 
 /** Booking priority. A lower level is served first. */
 public enum BookingPriority {

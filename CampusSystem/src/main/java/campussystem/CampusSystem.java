@@ -2,9 +2,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  */
 
-package com.mycompany.campussystem;
+package campussystem;
 
-import com.mycompany.campussystem.service.DataLoader;
+import campussystem.service.DataLoader;
 
 /**
  * Entry point for the Smart Campus Navigation and Resource Management system.

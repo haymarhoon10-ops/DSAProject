@@ -1,9 +1,9 @@
-package com.mycompany.campussystem.service;
+package campussystem.service;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import com.mycompany.campussystem.model.*;
+import campussystem.model.*;
 
 /**
  * Creates all the sample campus data in code (no files needed).

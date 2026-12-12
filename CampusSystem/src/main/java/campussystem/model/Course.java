@@ -1,4 +1,4 @@
-package com.mycompany.campussystem.model;
+package campussystem.model;
 
 import java.util.ArrayList;
 

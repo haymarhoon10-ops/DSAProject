@@ -1,4 +1,4 @@
-package com.mycompany.campussystem.model;
+package campussystem.model;
 
 /** A bookable room (classroom, lab or study room). Rooms compare by room ID. */
 public class Room implements Comparable<Room> {

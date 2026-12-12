@@ -1,4 +1,4 @@
-package com.mycompany.campussystem.model;
+package campussystem.model;
 
 /** A two-way walking path between two buildings. It is an edge in the campus graph. */
 public class Pathway {

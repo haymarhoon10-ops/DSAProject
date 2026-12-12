@@ -1,4 +1,4 @@
-package com.mycompany.campussystem.model;
+package campussystem.model;
 
 /** The state of a booking. */
 public enum BookingStatus {

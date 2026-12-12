@@ -1,4 +1,4 @@
-package com.mycompany.campussystem.model;
+package campussystem.model;
 
 /** The kind of room that can be booked. */
 public enum RoomType {
