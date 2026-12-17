@@ -1,0 +1,172 @@
+package campussystem.ui;
+
+import campussystem.model.Building;
+import campussystem.service.DataLoader;
+
+/**
+ * The console menu: one option for each system feature.
+ * It only reads input and shows results. The real work belongs in ds, algo and service.
+ */
+public class MainMenu {
+
+    private static final String LINE = "----------------------------------------";
+    private static final String DOUBLE_LINE = "========================================";
+
+    private final DataLoader data;
+    private final ConsoleInput input = new ConsoleInput();
+
+    public MainMenu(DataLoader data) {
+        this.data = data;
+    }
+
+    /** Shows the main menu until the user chooses Exit. */
+    public void start() {
+        while (true) {
+            System.out.println();
+            System.out.println(DOUBLE_LINE);
+            System.out.println("   SMART CAMPUS - Bahrain Polytechnic");
+            System.out.println(DOUBLE_LINE);
+            System.out.println(" 1. Campus Navigation");
+            System.out.println(" 2. Find a Room");
+            System.out.println(" 3. Room Booking");
+            System.out.println(" 4. Timetable Checker");
+            System.out.println(" 5. Search and Sort Rooms");
+            System.out.println(" 0. Exit");
+            System.out.println(LINE);
+
+            switch (input.readChoice(5)) {
+                case 1: navigationMenu(); break;
+                case 2: findRoomMenu(); break;
+                case 3: bookingMenu(); break;
+                case 4: timetableMenu(); break;
+                case 5: searchSortMenu(); break;
+                default:
+                    System.out.println("Goodbye!");
+                    return;
+            }
+        }
+    }
+
+    // ---------- Submenus ----------
+
+    private void navigationMenu() {
+        while (true) {
+            int choice = showSubmenu("Campus Navigation",
+                    "Shortest route", "Route with fewest stops", "Back to previous route");
+            switch (choice) {
+                case 1: shortestRoute(); break;
+                case 2: fewestStops(); break;
+                case 3: notBuiltYet("Back to previous route", "Stack"); break; // TODO
+                default: return;
+            }
+            input.pause();
+        }
+    }
+
+    private void findRoomMenu() {
+        while (true) {
+            int choice = showSubmenu("Find a Room", "By room ID", "Browse by type");
+            switch (choice) {
+                case 1: notBuiltYet("Find by room ID", "HashTable"); break; // TODO
+                case 2: notBuiltYet("Browse by type", "BST"); break; // TODO
+                default: return;
+            }
+            input.pause();
+        }
+    }
+
+    private void bookingMenu() {
+        while (true) {
+            int choice = showSubmenu("Room Booking", "Submit a request", "Process next request",
+                    "Cancel a booking", "View a room's waiting list");
+            switch (choice) {
+                case 1: notBuiltYet("Submit a request", "Queue"); break; // TODO
+                case 2: notBuiltYet("Process next request", "Queue and MinHeap"); break; // TODO
+                case 3: notBuiltYet("Cancel a booking", "MinHeap"); break; // TODO
+                case 4: notBuiltYet("View a room's waiting list", "MinHeap"); break; // TODO
+                default: return;
+            }
+            input.pause();
+        }
+    }
+
+    private void timetableMenu() {
+        while (true) {
+            int choice = showSubmenu("Timetable Checker", "Enter courses and check clashes");
+            switch (choice) {
+                case 1: notBuiltYet("Check clashes", "Graph and DFS"); break; // TODO
+                default: return;
+            }
+            input.pause();
+        }
+    }
+
+    private void searchSortMenu() {
+        while (true) {
+            int choice = showSubmenu("Search and Sort Rooms", "Sort by capacity", "Sort by availability",
+                    "Sort by popularity", "Search by ID: linear vs binary");
+            switch (choice) {
+                case 1: notBuiltYet("Sort by capacity", "Merge sort"); break; // TODO
+                case 2: notBuiltYet("Sort by availability", "Merge sort"); break; // TODO
+                case 3: notBuiltYet("Sort by popularity", "Merge sort"); break; // TODO
+                case 4: notBuiltYet("Linear vs binary search", "Linear and binary search"); break; // TODO
+                default: return;
+            }
+            input.pause();
+        }
+    }
+
+    // ---------- Navigation actions ----------
+
+    private void shortestRoute() {
+        System.out.println("\n--- Shortest Route ---");
+        Building from = readBuilding("From");
+        Building to = readBuilding("To  ");
+        System.out.println("\nFrom " + from + " to " + to);
+        notBuiltYet("Shortest route", "Graph, MinHeap and Dijkstra"); // TODO
+    }
+
+    private void fewestStops() {
+        System.out.println("\n--- Route With Fewest Stops ---");
+        Building from = readBuilding("From");
+        Building to = readBuilding("To  ");
+        System.out.println("\nFrom " + from + " to " + to);
+        notBuiltYet("Route with fewest stops", "Graph and BFS"); // TODO
+    }
+
+    // ---------- Helpers ----------
+
+    /** Prints a numbered submenu and returns the user's choice (0 means back). */
+    private int showSubmenu(String title, String... options) {
+        System.out.println("\n--- " + title + " ---");
+        for (int i = 0; i < options.length; i++) {
+            System.out.println(" " + (i + 1) + ". " + options[i]);
+        }
+        System.out.println(" 0. Back to main menu");
+        System.out.println(LINE);
+        return input.readChoice(options.length);
+    }
+
+    /** Keeps asking until the user types a real building ID. Typing L shows the list. */
+    private Building readBuilding(String label) {
+        while (true) {
+            String id = input.readText(label + " (building ID, L = list): ").toUpperCase();
+            if (id.equals("L")) {
+                for (Building b : data.getBuildings()) {
+                    System.out.printf("  %-5s %s%n", b.getId(), b.getName());
+                }
+                continue;
+            }
+            Building building = data.findBuilding(id);
+            if (building != null) {
+                return building;
+            }
+            System.out.println("Building \"" + id + "\" was not found. Try again, or type L to see the list.");
+        }
+    }
+
+    /** Placeholder for an option whose structure or algorithm is not written yet. */
+    private void notBuiltYet(String feature, String needs) {
+        System.out.println("[" + feature + " is not built yet. Needs: " + needs + "]");
+    }
+}

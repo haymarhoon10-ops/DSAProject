@@ -5,10 +5,11 @@
 package campussystem;
 
 import campussystem.service.DataLoader;
+import campussystem.ui.MainMenu;
 
 /**
  * Entry point for the Smart Campus Navigation and Resource Management system.
- * For now it only loads the campus data and prints a summary.
+ * It loads the campus data and starts the console menu.
  *
  * @author Durra
  */
@@ -16,10 +17,6 @@ public class CampusSystem {
 
     public static void main(String[] args) {
         DataLoader data = new DataLoader();
-        System.out.println("Smart Campus (Bahrain Polytechnic) loaded:");
-        System.out.println("  Buildings: " + data.getBuildings().size());
-        System.out.println("  Pathways:  " + data.getPathways().size());
-        System.out.println("  Rooms:     " + data.getRooms().size());
-        System.out.println("  Courses:   " + data.getCourses().size());
+        new MainMenu(data).start();
     }
 }
