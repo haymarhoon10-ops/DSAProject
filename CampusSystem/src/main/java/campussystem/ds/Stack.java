@@ -17,24 +17,36 @@ public class Stack<T> {
 
     /** O(1) */
     public void push(T value) {
-        throw new UnsupportedOperationException("TODO");
+        Node<T> node = new Node<>(value);
+        node.next = top;
+        top = node;
+        size++;
     }
 
     /** Null if empty. O(1) */
     public T pop() {
-        throw new UnsupportedOperationException("TODO");
+        if (isEmpty()) {
+            return null;
+        }
+        T value = top.value;
+        top = top.next;
+        size--;
+        return value;
     }
 
     /** Null if empty. O(1) */
     public T peek() {
-        throw new UnsupportedOperationException("TODO");
+        if (isEmpty()) {
+            return null;
+        }
+        return top.value;
     }
 
     public boolean isEmpty() {
-        throw new UnsupportedOperationException("TODO");
+        return top == null;
     }
 
     public int size() {
-        throw new UnsupportedOperationException("TODO");
+        return size;
     }
 }

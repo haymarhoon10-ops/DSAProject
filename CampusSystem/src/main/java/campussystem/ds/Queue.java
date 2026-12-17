@@ -18,24 +18,43 @@ public class Queue<T> {
 
     /** Add at the rear. O(1) */
     public void enqueue(T value) {
-        throw new UnsupportedOperationException("TODO");
+        Node<T> node = new Node<>(value);
+        if (isEmpty()) {
+            front = node;
+        } else {
+            rear.next = node;
+        }
+        rear = node;
+        size++;
     }
 
     /** Remove from the front, null if empty. O(1) */
     public T dequeue() {
-        throw new UnsupportedOperationException("TODO");
+        if (isEmpty()) {
+            return null;
+        }
+        T value = front.value;
+        front = front.next;
+        if (front == null) {
+            rear = null;
+        }
+        size--;
+        return value;
     }
 
     /** Null if empty. O(1) */
     public T peek() {
-        throw new UnsupportedOperationException("TODO");
+        if (isEmpty()) {
+            return null;
+        }
+        return front.value;
     }
 
     public boolean isEmpty() {
-        throw new UnsupportedOperationException("TODO");
+        return front == null;
     }
 
     public int size() {
-        throw new UnsupportedOperationException("TODO");
+        return size;
     }
 }
