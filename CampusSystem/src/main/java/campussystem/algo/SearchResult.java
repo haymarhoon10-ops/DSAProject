@@ -1,6 +1,6 @@
 package campussystem.algo;
 
-/** Index found (-1 if none) and steps taken. */
+/** Index found (-1 if none) and comparisons made. */
 public class SearchResult {
 
     private final int index;
