@@ -7,7 +7,7 @@ import campussystem.model.*;
 
 /**
  * Creates all the sample campus data in code (no files needed).
- * Bahrain Polytechnic buildings: 15 locations, 25 two-way pathways (distances approximate), 72 rooms (Building 5 labs 2-10, Building 20 labs 100-120, Building 19 classrooms 100-120 and 300-320), 8 courses.
+ * Bahrain Polytechnic buildings: 15 locations, 25 two-way pathways (distances approximate), 76 rooms (Building 5 labs 2-10, Building 20 labs 100-120, Building 19 classrooms 100-120 and 300-320, Building 19 library study rooms S01-S04), 8 courses.
  *
  * Built-in test cases:
  *  - G1 -> B19: direct path is 420 m, detour via B11 is 310 m (Dijkstra must pick the detour)
@@ -176,6 +176,10 @@ public class DataLoader {
         addRoom("B19-318", "B19", RoomType.CLASSROOM, 25, false, 58);
         addRoom("B19-319", "B19", RoomType.CLASSROOM, 20, true, 71);
         addRoom("B19-320", "B19", RoomType.CLASSROOM, 35, true, 81);
+        addRoom("B19-S01", "B19", RoomType.STUDY_ROOM, 6, true, 88);
+        addRoom("B19-S02", "B19", RoomType.STUDY_ROOM, 6, false, 92);
+        addRoom("B19-S03", "B19", RoomType.STUDY_ROOM, 4, true, 70);
+        addRoom("B19-S04", "B19", RoomType.STUDY_ROOM, 8, true, 64);
     }
 
     private TimeSlot slot(DayOfWeek day, String start, String end) {
