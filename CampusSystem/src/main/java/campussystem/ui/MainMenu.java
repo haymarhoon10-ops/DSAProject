@@ -2,6 +2,8 @@ package campussystem.ui;
 
 import campussystem.algo.PathResult;
 import campussystem.model.Building;
+import campussystem.model.Room;
+import campussystem.model.RoomType;
 import campussystem.service.CampusService;
 import campussystem.service.DataLoader;
 import java.util.ArrayList;
@@ -72,8 +74,8 @@ public class MainMenu {
         while (true) {
             int choice = showSubmenu("Find a Room", "By room ID", "Browse by type");
             switch (choice) {
-                case 1: notBuiltYet("Find by room ID", "HashTable"); break; // TODO
-                case 2: notBuiltYet("Browse by type", "BST"); break; // TODO
+                case 1: findRoomById(); break;
+                case 2: browseByType(); break;
                 default: return;
             }
             input.pause();
@@ -178,6 +180,53 @@ public class MainMenu {
             text += path.get(i).getId();
         }
         return text;
+    }
+
+    // ---------- Room actions ----------
+
+    private void findRoomById() {
+        System.out.println("\n--- Find a Room by ID ---");
+        String roomId = input.readText("Room ID (e.g. B5-003): ").toUpperCase();
+        Room room = service.findRoom(roomId);
+        if (room == null) {
+            System.out.println("Room \"" + roomId + "\" was not found.");
+            return;
+        }
+        System.out.println("\nRoom:       " + room.getRoomId());
+        System.out.println("Building:   " + room.getBuilding().getName());
+        System.out.println("Type:       " + room.getType());
+        System.out.println("Capacity:   " + room.getCapacity());
+        System.out.println("Status:     " + (room.isAvailable() ? "Available" : "Full"));
+        System.out.println("Popularity: " + room.getPopularity());
+    }
+
+    private void browseByType() {
+        System.out.println("\n--- Browse Rooms by Type ---");
+        System.out.println(" 1. Labs");
+        System.out.println(" 2. Classrooms");
+        System.out.println(" 3. Study rooms");
+        System.out.println(" 0. Back");
+        int choice = input.readChoice(3);
+        if (choice == 0) {
+            return;
+        }
+        RoomType type = RoomType.LAB;
+        if (choice == 2) {
+            type = RoomType.CLASSROOM;
+        } else if (choice == 3) {
+            type = RoomType.STUDY_ROOM;
+        }
+
+        ArrayList<Room> rooms = service.roomsOfType(type);
+        if (rooms.isEmpty()) {
+            System.out.println("\nThere are no rooms of this type.");
+            return;
+        }
+        System.out.println();
+        for (Room room : rooms) {
+            System.out.println("  " + room);
+        }
+        System.out.println("Total: " + rooms.size() + " rooms");
     }
 
     // ---------- Helpers ----------
