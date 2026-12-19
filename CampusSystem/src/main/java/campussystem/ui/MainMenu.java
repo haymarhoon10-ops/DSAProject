@@ -1,7 +1,10 @@
 package campussystem.ui;
 
+import campussystem.algo.PathResult;
 import campussystem.model.Building;
+import campussystem.service.CampusService;
 import campussystem.service.DataLoader;
+import java.util.ArrayList;
 
 /**
  * The console menu: one option for each system feature.
@@ -13,10 +16,12 @@ public class MainMenu {
     private static final String DOUBLE_LINE = "========================================";
 
     private final DataLoader data;
+    private final CampusService service;
     private final ConsoleInput input = new ConsoleInput();
 
     public MainMenu(DataLoader data) {
         this.data = data;
+        this.service = new CampusService(data);
     }
 
     /** Shows the main menu until the user chooses Exit. */
@@ -56,7 +61,7 @@ public class MainMenu {
             switch (choice) {
                 case 1: shortestRoute(); break;
                 case 2: fewestStops(); break;
-                case 3: notBuiltYet("Back to previous route", "Stack"); break; // TODO
+                case 3: previousRoute(); break;
                 default: return;
             }
             input.pause();
@@ -122,16 +127,57 @@ public class MainMenu {
         System.out.println("\n--- Shortest Route ---");
         Building from = readBuilding("From");
         Building to = readBuilding("To  ");
-        System.out.println("\nFrom " + from + " to " + to);
-        notBuiltYet("Shortest route", "Graph, MinHeap and Dijkstra"); // TODO
+
+        PathResult<Building> result = service.shortestRoute(from, to);
+        if (!result.isFound()) {
+            System.out.println("\nNo route from " + from.getId() + " to " + to.getId() + ".");
+            return;
+        }
+        String route = "Shortest: " + routeText(result.getPath()) + " (" + (int) result.getDistance() + " m)";
+        service.saveRoute(route);
+        System.out.println("\nRoute:    " + routeText(result.getPath()));
+        System.out.println("Distance: " + (int) result.getDistance() + " m");
     }
 
     private void fewestStops() {
         System.out.println("\n--- Route With Fewest Stops ---");
         Building from = readBuilding("From");
         Building to = readBuilding("To  ");
-        System.out.println("\nFrom " + from + " to " + to);
-        notBuiltYet("Route with fewest stops", "Graph and BFS"); // TODO
+
+        ArrayList<Building> path = service.fewestStops(from, to);
+        if (path.isEmpty()) {
+            System.out.println("\nNo route from " + from.getId() + " to " + to.getId() + ".");
+            return;
+        }
+        int stops = path.size() - 1;
+        int distance = (int) service.routeDistance(path);
+        String route = "Fewest stops: " + routeText(path) + " (walkways: " + stops + ", " + distance + " m)";
+        service.saveRoute(route);
+        System.out.println("\nRoute:    " + routeText(path));
+        System.out.println("Walkways: " + stops);
+        System.out.println("Distance: " + distance + " m");
+    }
+
+    private void previousRoute() {
+        System.out.println("\n--- Previous Route ---");
+        String route = service.previousRoute();
+        if (route == null) {
+            System.out.println("There is no previous route.");
+        } else {
+            System.out.println(route);
+        }
+    }
+
+    /** Turns a list of buildings into "G1 -> B11 -> B19". */
+    private String routeText(ArrayList<Building> path) {
+        String text = "";
+        for (int i = 0; i < path.size(); i++) {
+            if (i > 0) {
+                text += " -> ";
+            }
+            text += path.get(i).getId();
+        }
+        return text;
     }
 
     // ---------- Helpers ----------
