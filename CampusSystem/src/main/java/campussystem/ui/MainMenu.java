@@ -1,9 +1,14 @@
 package campussystem.ui;
 
 import campussystem.algo.PathResult;
+import campussystem.model.Booking;
+import campussystem.model.BookingPriority;
+import campussystem.model.BookingStatus;
 import campussystem.model.Building;
+import campussystem.model.Request;
 import campussystem.model.Room;
 import campussystem.model.RoomType;
+import campussystem.model.Student;
 import campussystem.service.CampusService;
 import campussystem.service.DataLoader;
 import java.util.ArrayList;
@@ -87,10 +92,10 @@ public class MainMenu {
             int choice = showSubmenu("Room Booking", "Submit a request", "Process next request",
                     "Cancel a booking", "View a room's waiting list");
             switch (choice) {
-                case 1: notBuiltYet("Submit a request", "Queue"); break; // TODO
-                case 2: notBuiltYet("Process next request", "Queue and MinHeap"); break; // TODO
-                case 3: notBuiltYet("Cancel a booking", "MinHeap"); break; // TODO
-                case 4: notBuiltYet("View a room's waiting list", "MinHeap"); break; // TODO
+                case 1: submitRequest(); break;
+                case 2: processNextRequest(); break;
+                case 3: cancelBooking(); break;
+                case 4: viewWaitingList(); break;
                 default: return;
             }
             input.pause();
@@ -229,6 +234,85 @@ public class MainMenu {
         System.out.println("Total: " + rooms.size() + " rooms");
     }
 
+    // ---------- Booking actions ----------
+
+    private void submitRequest() {
+        System.out.println("\n--- Submit a Booking Request ---");
+        String studentId = readNonEmpty("Student ID: ");
+        String name = readNonEmpty("Student name: ");
+        Room room = readRoom();
+
+        System.out.println("Priority:");
+        System.out.println(" 1. Exam");
+        System.out.println(" 2. Lecture");
+        System.out.println(" 3. Study group");
+        System.out.println(" 0. Cancel");
+        int choice = input.readChoice(3);
+        if (choice == 0) {
+            return;
+        }
+        BookingPriority priority = BookingPriority.EXAM;
+        if (choice == 2) {
+            priority = BookingPriority.LECTURE;
+        } else if (choice == 3) {
+            priority = BookingPriority.STUDY_GROUP;
+        }
+
+        Request request = service.submitRequest(new Student(studentId, name), room, priority);
+        System.out.println("\n" + request + " added to the queue.");
+        System.out.println("Requests waiting to be processed: " + service.pendingCount());
+    }
+
+    private void processNextRequest() {
+        System.out.println("\n--- Process Next Request ---");
+        Booking booking = service.processNextRequest();
+        if (booking == null) {
+            System.out.println("There are no requests in the queue.");
+            return;
+        }
+        Request request = booking.getRequest();
+        String roomId = request.getRoom().getRoomId();
+        System.out.println(request);
+        if (booking.getStatus() == BookingStatus.CONFIRMED) {
+            System.out.println("Confirmed: " + roomId + " is booked (booking " + booking.getBookingId() + ").");
+        } else {
+            int position = service.waitingList(request.getRoom()).indexOf(request) + 1;
+            System.out.println(roomId + " is full, so the request joined its waiting list (position " + position + ").");
+        }
+        System.out.println("Requests left in the queue: " + service.pendingCount());
+    }
+
+    private void cancelBooking() {
+        System.out.println("\n--- Cancel a Booking ---");
+        Room room = readRoom();
+        if (room.isAvailable()) {
+            System.out.println(room.getRoomId() + " is not booked, so there is nothing to cancel.");
+            return;
+        }
+        Booking promoted = service.cancelBooking(room);
+        System.out.println("The booking for " + room.getRoomId() + " was cancelled.");
+        if (promoted == null) {
+            System.out.println("Nobody was waiting, so " + room.getRoomId() + " is now available.");
+        } else {
+            System.out.println("Next on the waiting list: " + promoted.getRequest());
+            System.out.println("Confirmed: " + room.getRoomId() + " is booked (booking " + promoted.getBookingId() + ").");
+        }
+    }
+
+    private void viewWaitingList() {
+        System.out.println("\n--- Waiting List ---");
+        Room room = readRoom();
+        ArrayList<Request> list = service.waitingList(room);
+        if (list.isEmpty()) {
+            System.out.println("Nobody is waiting for " + room.getRoomId() + ".");
+            return;
+        }
+        System.out.println("\nWaiting for " + room.getRoomId() + " (best priority first):");
+        for (int i = 0; i < list.size(); i++) {
+            System.out.println("  " + (i + 1) + ". " + list.get(i));
+        }
+    }
+
     // ---------- Helpers ----------
 
     /** Prints a numbered submenu and returns the user's choice (0 means back). */
@@ -240,6 +324,29 @@ public class MainMenu {
         System.out.println(" 0. Back to main menu");
         System.out.println(LINE);
         return input.readChoice(options.length);
+    }
+
+    /** Keeps asking until the user types a real room ID. */
+    private Room readRoom() {
+        while (true) {
+            String roomId = input.readText("Room ID (e.g. B5-003): ").toUpperCase();
+            Room room = service.findRoom(roomId);
+            if (room != null) {
+                return room;
+            }
+            System.out.println("Room \"" + roomId + "\" was not found. Try again.");
+        }
+    }
+
+    /** Keeps asking until the user types something. */
+    private String readNonEmpty(String prompt) {
+        while (true) {
+            String text = input.readText(prompt);
+            if (!text.isEmpty()) {
+                return text;
+            }
+            System.out.println("This cannot be empty.");
+        }
     }
 
     /** Keeps asking until the user types a real building ID. Typing L shows the list. */
