@@ -1,8 +1,12 @@
 package campussystem.service;
 
 import campussystem.algo.BFS;
+import campussystem.algo.DFS;
 import campussystem.algo.Dijkstra;
+import campussystem.algo.MergeSort;
 import campussystem.algo.PathResult;
+import campussystem.algo.Search;
+import campussystem.algo.SearchResult;
 import campussystem.ds.BST;
 import campussystem.ds.Graph;
 import campussystem.ds.HashTable;
@@ -13,12 +17,14 @@ import campussystem.model.Booking;
 import campussystem.model.BookingPriority;
 import campussystem.model.BookingStatus;
 import campussystem.model.Building;
+import campussystem.model.Course;
 import campussystem.model.Pathway;
 import campussystem.model.Room;
 import campussystem.model.Request;
 import campussystem.model.RoomType;
 import campussystem.model.Student;
 import java.util.ArrayList;
+import java.util.Comparator;
 
 /** Builds the data structures from DataLoader and runs the features. The menu calls this class. */
 public class CampusService {
@@ -32,6 +38,10 @@ public class CampusService {
     private final HashTable<String, Booking> activeBookings = new HashTable<>();      // room ID -> current booking
     private int requestCounter = 0;
     private int bookingCounter = 0;
+    private final ArrayList<Course> courses;
+    private final HashTable<String, Course> coursesByCode = new HashTable<>();
+    private final ArrayList<Room> rooms;          // original order, for linear search
+    private final ArrayList<Room> roomsSortedById; // sorted once, for binary search
 
     public CampusService(DataLoader data) {
         for (Building building : data.getBuildings()) {
@@ -46,6 +56,12 @@ public class CampusService {
                 roomsByType.insert(room.getType(), new ArrayList<>());
             }
             roomsByType.search(room.getType()).add(room);
+        }
+        rooms = data.getRooms();
+        roomsSortedById = sortedCopy(new IdOrder());
+        courses = data.getCourses();
+        for (Course course : courses) {
+            coursesByCode.put(course.getCourseCode(), course);
         }
     }
 
@@ -178,5 +194,115 @@ public class CampusService {
     private String nextBookingId() {
         bookingCounter++;
         return "BK" + bookingCounter;
+    }
+    // ---------- Timetable ----------
+
+    public ArrayList<Course> getCourses() {
+        return courses;
+    }
+
+    /** Finds a course by its code (hash table), or null. O(1) average */
+    public Course findCourse(String code) {
+        return coursesByCode.get(code);
+    }
+
+    /** Vertices = courses, edge = the two courses clash. O(n^2 x slots) */
+    public Graph<Course> buildClashGraph(ArrayList<Course> chosen) {
+        Graph<Course> graph = new Graph<>();
+        for (Course course : chosen) {
+            graph.addVertex(course);
+        }
+        for (int i = 0; i < chosen.size(); i++) {
+            for (int j = i + 1; j < chosen.size(); j++) {
+                if (chosen.get(i).clashesWith(chosen.get(j))) {
+                    graph.addEdge(chosen.get(i), chosen.get(j), 1);
+                }
+            }
+        }
+        return graph;
+    }
+
+    /** Groups of courses linked by clashes (DFS). Courses with no clash are left out. O(V + E) */
+    public ArrayList<ArrayList<Course>> clashGroups(Graph<Course> graph) {
+        ArrayList<ArrayList<Course>> groups = new ArrayList<>();
+        for (ArrayList<Course> group : DFS.connectedGroups(graph)) {
+            if (group.size() > 1) {
+                groups.add(group);
+            }
+        }
+        return groups;
+    }
+    // ---------- Search and sort ----------
+
+    /** Smallest capacity first. O(n log n) */
+    public ArrayList<Room> sortByCapacity() {
+        return sortedCopy(new CapacityOrder());
+    }
+
+    /** Available rooms first. Merge sort is stable, so each group keeps its original order. O(n log n) */
+    public ArrayList<Room> sortByAvailability() {
+        return sortedCopy(new AvailabilityOrder());
+    }
+
+    /** Most popular first. O(n log n) */
+    public ArrayList<Room> sortByPopularity() {
+        return sortedCopy(new PopularityOrder());
+    }
+
+    /** Linear search on the unsorted list. O(n) */
+    public SearchResult linearSearch(String roomId) {
+        return Search.linear(rooms, roomId);
+    }
+
+    /** Binary search on the list sorted by ID. O(log n) */
+    public SearchResult binarySearch(String roomId) {
+        return Search.binary(roomsSortedById, roomId);
+    }
+
+    public int roomCount() {
+        return rooms.size();
+    }
+
+    /** Sorts a copy, so the original list keeps its order. */
+    private ArrayList<Room> sortedCopy(Comparator<Room> order) {
+        ArrayList<Room> copy = new ArrayList<>(rooms);
+        MergeSort.sort(copy, order);
+        return copy;
+    }
+
+    // Comparators: negative = a comes first, positive = b comes first (Week 5, slide 33)
+
+    private static class IdOrder implements Comparator<Room> {
+        @Override
+        public int compare(Room a, Room b) {
+            return a.getRoomId().compareTo(b.getRoomId());
+        }
+    }
+
+    private static class CapacityOrder implements Comparator<Room> {
+        @Override
+        public int compare(Room a, Room b) {
+            return Integer.compare(a.getCapacity(), b.getCapacity());
+        }
+    }
+
+    private static class AvailabilityOrder implements Comparator<Room> {
+        @Override
+        public int compare(Room a, Room b) {
+            if (a.isAvailable() == b.isAvailable()) {
+                return 0;
+            }
+            if (a.isAvailable()) {
+                return -1;
+            }
+            return 1;
+        }
+    }
+
+    private static class PopularityOrder implements Comparator<Room> {
+        @Override
+        public int compare(Room a, Room b) {
+            return Integer.compare(b.getPopularity(), a.getPopularity()); // b first = highest first
+        }
     }
 }

@@ -1,14 +1,18 @@
 package campussystem.ui;
 
 import campussystem.algo.PathResult;
+import campussystem.algo.SearchResult;
+import campussystem.ds.Graph;
 import campussystem.model.Booking;
 import campussystem.model.BookingPriority;
 import campussystem.model.BookingStatus;
 import campussystem.model.Building;
+import campussystem.model.Course;
 import campussystem.model.Request;
 import campussystem.model.Room;
 import campussystem.model.RoomType;
 import campussystem.model.Student;
+import campussystem.model.TimeSlot;
 import campussystem.service.CampusService;
 import campussystem.service.DataLoader;
 import java.util.ArrayList;
@@ -106,7 +110,7 @@ public class MainMenu {
         while (true) {
             int choice = showSubmenu("Timetable Checker", "Enter courses and check clashes");
             switch (choice) {
-                case 1: notBuiltYet("Check clashes", "Graph and DFS"); break; // TODO
+                case 1: checkClashes(); break;
                 default: return;
             }
             input.pause();
@@ -118,10 +122,10 @@ public class MainMenu {
             int choice = showSubmenu("Search and Sort Rooms", "Sort by capacity", "Sort by availability",
                     "Sort by popularity", "Search by ID: linear vs binary");
             switch (choice) {
-                case 1: notBuiltYet("Sort by capacity", "Merge sort"); break; // TODO
-                case 2: notBuiltYet("Sort by availability", "Merge sort"); break; // TODO
-                case 3: notBuiltYet("Sort by popularity", "Merge sort"); break; // TODO
-                case 4: notBuiltYet("Linear vs binary search", "Linear and binary search"); break; // TODO
+                case 1: showRooms("Rooms by Capacity (smallest first)", service.sortByCapacity()); break;
+                case 2: showRooms("Rooms by Availability (available first)", service.sortByAvailability()); break;
+                case 3: showRooms("Rooms by Popularity (most popular first)", service.sortByPopularity()); break;
+                case 4: compareSearches(); break;
                 default: return;
             }
             input.pause();
@@ -313,6 +317,128 @@ public class MainMenu {
         }
     }
 
+    // ---------- Timetable actions ----------
+
+    private void checkClashes() {
+        System.out.println("\n--- Check Timetable Clashes ---");
+        for (Course course : service.getCourses()) {
+            System.out.printf("  %-7s %s%n", course.getCourseCode(), course.getTitle());
+        }
+        ArrayList<Course> chosen = readCourses();
+        if (chosen.isEmpty()) {
+            return;
+        }
+
+        Graph<Course> graph = service.buildClashGraph(chosen);
+        System.out.println("\nClashing pairs:");
+        int clashes = 0;
+        for (int i = 0; i < chosen.size(); i++) {
+            for (int j = i + 1; j < chosen.size(); j++) {
+                Course a = chosen.get(i);
+                Course b = chosen.get(j);
+                if (graph.hasEdge(a, b)) {
+                    clashes++;
+                    System.out.println("  " + a.getCourseCode() + " and " + b.getCourseCode() + ": " + overlapText(a, b));
+                }
+            }
+        }
+        if (clashes == 0) {
+            System.out.println("  None. This timetable has no clashes.");
+            return;
+        }
+
+        System.out.println("\nCourses linked by clashes (DFS groups):");
+        for (ArrayList<Course> group : service.clashGroups(graph)) {
+            String codes = "";
+            for (Course course : group) {
+                codes += course.getCourseCode() + " ";
+            }
+            System.out.println("  " + codes.trim());
+        }
+    }
+
+    /** Keeps asking until the user types at least two real course codes. A = all, empty = back. */
+    private ArrayList<Course> readCourses() {
+        while (true) {
+            String text = input.readText("Course codes separated by spaces (A = all, Enter = back): ").toUpperCase();
+            if (text.isEmpty()) {
+                return new ArrayList<>();
+            }
+            if (text.equals("A")) {
+                return new ArrayList<>(service.getCourses());
+            }
+            ArrayList<Course> chosen = new ArrayList<>();
+            boolean allFound = true;
+            for (String code : text.split(" ")) {
+                if (code.isEmpty()) {
+                    continue;
+                }
+                Course course = service.findCourse(code);
+                if (course == null) {
+                    System.out.println("Course \"" + code + "\" was not found.");
+                    allFound = false;
+                } else if (!chosen.contains(course)) {
+                    chosen.add(course);
+                }
+            }
+            if (allFound && chosen.size() >= 2) {
+                return chosen;
+            }
+            if (allFound) {
+                System.out.println("Please enter at least two different courses.");
+            }
+        }
+    }
+
+    /** The first pair of time slots where two courses overlap, e.g. "SUNDAY 10:00-11:30 / SUNDAY 11:00-12:30". */
+    private String overlapText(Course a, Course b) {
+        for (TimeSlot slotA : a.getSlots()) {
+            for (TimeSlot slotB : b.getSlots()) {
+                if (slotA.overlaps(slotB)) {
+                    return slotA + " / " + slotB;
+                }
+            }
+        }
+        return "";
+    }
+
+    // ---------- Search and sort actions ----------
+
+    private void showRooms(String title, ArrayList<Room> rooms) {
+        System.out.println("\n--- " + title + " ---");
+        System.out.printf("  %-9s %-11s %8s  %-10s %10s%n", "Room", "Type", "Capacity", "Status", "Popularity");
+        for (Room room : rooms) {
+            String status = room.isAvailable() ? "Available" : "Full";
+            System.out.printf("  %-9s %-11s %8d  %-10s %10d%n",
+                    room.getRoomId(), room.getType(), room.getCapacity(), status, room.getPopularity());
+        }
+        System.out.println("Total: " + rooms.size() + " rooms (sorted with merge sort)");
+    }
+
+    private void compareSearches() {
+        System.out.println("\n--- Search by ID: Linear vs Binary ---");
+        String roomId = readNonEmpty("Room ID (e.g. B5-003): ").toUpperCase();
+
+        SearchResult linear = service.linearSearch(roomId);
+        SearchResult binary = service.binarySearch(roomId);
+        System.out.println("\nList size: " + service.roomCount() + " rooms");
+        System.out.println("Linear search (unsorted list): " + searchText(linear));
+        System.out.println("Binary search (sorted by ID):  " + searchText(binary));
+
+        Room room = service.findRoom(roomId);
+        if (room != null) {
+            System.out.println("\nFound: " + room);
+        }
+    }
+
+    /** e.g. "found at index 4 after 5 comparisons". */
+    private String searchText(SearchResult result) {
+        if (result.isFound()) {
+            return "found at index " + result.getIndex() + " after " + result.getSteps() + " comparisons";
+        }
+        return "not found after " + result.getSteps() + " comparisons";
+    }
+
     // ---------- Helpers ----------
 
     /** Prints a numbered submenu and returns the user's choice (0 means back). */
@@ -365,10 +491,5 @@ public class MainMenu {
             }
             System.out.println("Building \"" + id + "\" was not found. Try again, or type L to see the list.");
         }
-    }
-
-    /** Placeholder for an option whose structure or algorithm is not written yet. */
-    private void notBuiltYet(String feature, String needs) {
-        System.out.println("[" + feature + " is not built yet. Needs: " + needs + "]");
     }
 }
