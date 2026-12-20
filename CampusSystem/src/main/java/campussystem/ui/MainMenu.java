@@ -137,7 +137,13 @@ public class MainMenu {
     private void shortestRoute() {
         System.out.println("\n--- Shortest Route ---");
         Building from = readBuilding("From");
+        if (from == null) {
+            return;
+        }
         Building to = readBuilding("To  ");
+        if (to == null) {
+            return;
+        }
 
         PathResult<Building> result = service.shortestRoute(from, to);
         if (!result.isFound()) {
@@ -153,7 +159,13 @@ public class MainMenu {
     private void fewestStops() {
         System.out.println("\n--- Route With Fewest Stops ---");
         Building from = readBuilding("From");
+        if (from == null) {
+            return;
+        }
         Building to = readBuilding("To  ");
+        if (to == null) {
+            return;
+        }
 
         ArrayList<Building> path = service.fewestStops(from, to);
         if (path.isEmpty()) {
@@ -195,7 +207,10 @@ public class MainMenu {
 
     private void findRoomById() {
         System.out.println("\n--- Find a Room by ID ---");
-        String roomId = input.readText("Room ID (e.g. B5-003): ").toUpperCase();
+        String roomId = input.readText("Room ID (e.g. B5-003, Enter = back): ").toUpperCase();
+        if (roomId.isEmpty()) {
+            return;
+        }
         Room room = service.findRoom(roomId);
         if (room == null) {
             System.out.println("Room \"" + roomId + "\" was not found.");
@@ -245,6 +260,9 @@ public class MainMenu {
         String studentId = readNonEmpty("Student ID: ");
         String name = readNonEmpty("Student name: ");
         Room room = readRoom();
+        if (room == null) {
+            return;
+        }
 
         System.out.println("Priority:");
         System.out.println(" 1. Exam");
@@ -289,6 +307,9 @@ public class MainMenu {
     private void cancelBooking() {
         System.out.println("\n--- Cancel a Booking ---");
         Room room = readRoom();
+        if (room == null) {
+            return;
+        }
         if (room.isAvailable()) {
             System.out.println(room.getRoomId() + " is not booked, so there is nothing to cancel.");
             return;
@@ -306,6 +327,9 @@ public class MainMenu {
     private void viewWaitingList() {
         System.out.println("\n--- Waiting List ---");
         Room room = readRoom();
+        if (room == null) {
+            return;
+        }
         ArrayList<Request> list = service.waitingList(room);
         if (list.isEmpty()) {
             System.out.println("Nobody is waiting for " + room.getRoomId() + ".");
@@ -417,7 +441,10 @@ public class MainMenu {
 
     private void compareSearches() {
         System.out.println("\n--- Search by ID: Linear vs Binary ---");
-        String roomId = readNonEmpty("Room ID (e.g. B5-003): ").toUpperCase();
+        String roomId = input.readText("Room ID (e.g. B5-003, Enter = back): ").toUpperCase();
+        if (roomId.isEmpty()) {
+            return;
+        }
 
         SearchResult linear = service.linearSearch(roomId);
         SearchResult binary = service.binarySearch(roomId);
@@ -452,10 +479,13 @@ public class MainMenu {
         return input.readChoice(options.length);
     }
 
-    /** Keeps asking until the user types a real room ID. */
+    /** Keeps asking until the user types a real room ID. Enter = back (returns null). */
     private Room readRoom() {
         while (true) {
-            String roomId = input.readText("Room ID (e.g. B5-003): ").toUpperCase();
+            String roomId = input.readText("Room ID (e.g. B5-003, Enter = back): ").toUpperCase();
+            if (roomId.isEmpty()) {
+                return null;
+            }
             Room room = service.findRoom(roomId);
             if (room != null) {
                 return room;
@@ -475,10 +505,13 @@ public class MainMenu {
         }
     }
 
-    /** Keeps asking until the user types a real building ID. Typing L shows the list. */
+    /** Keeps asking until the user types a real building ID. L = list, Enter = back (returns null). */
     private Building readBuilding(String label) {
         while (true) {
-            String id = input.readText(label + " (building ID, L = list): ").toUpperCase();
+            String id = input.readText(label + " (building ID, L = list, Enter = back): ").toUpperCase();
+            if (id.isEmpty()) {
+                return null;
+            }
             if (id.equals("L")) {
                 for (Building b : data.getBuildings()) {
                     System.out.printf("  %-5s %s%n", b.getId(), b.getName());
