@@ -45,11 +45,11 @@ const PAGES = [];
 // ===== Page 1: package overview =====
 PAGES.push({
   title: 'Smart Campus System \u2014 UML 1/5: Package diagram',
-  subtitle: 'Layered design: ui \u2192 service \u2192 ds and algo. model holds the shared data classes. Every arrow is a \u00abuse\u00bb dependency (one package imports the other).',
+  subtitle: 'Layered design: ui \u2192 service \u2192 ds and algo. model holds the shared data classes. Every arrow is a \u00abuse\u00bb dependency (one package imports the other). CampusSystem (main method) is in the root package campussystem.',
   pkgs: [
     { id: "p1ui", name: "ui", x: 150, y: 190, w: 440, h: 190, lines: [
       ['d', 'Console menu (no GUI). Reads and checks input, prints results.'],
-      'CampusSystem (main method)', 'MainMenu', 'ConsoleInput'] },
+      'MainMenu', 'ConsoleInput'] },
     { id: "p1svc", name: "service", x: 790, y: 190, w: 440, h: 190, lines: [
       ['d', 'Builds the data structures from the data and runs every feature.'],
       "CampusService (+ 4 nested Comparator classes)", "DataLoader (15 buildings, 25 pathways, 76 rooms, 8 courses)"] },
@@ -96,7 +96,7 @@ PAGES.push({
   subtitle: 'MainMenu only reads input and prints results; CampusService owns every data structure and calls the algorithms. toString() overrides are omitted.',
   boxes: [
     { id: 'CampusSystem', name: 'CampusSystem', x: 50, y: 135, w: 420, a: [], o: ['$+ main(args : String[]) : void'] },
-    { id: 'MainMenu', name: 'MainMenu', x: 50, y: { below: 'CampusSystem', gap: 60 }, w: 420,
+    { id: 'MainMenu', name: 'MainMenu', x: 50, y: { below: 'CampusSystem', gap: 110 }, w: 420,
       a: ['$- LINE : String', '$- DOUBLE_LINE : String', '- data : DataLoader', '- service : CampusService', '- input : ConsoleInput'],
       o: ['+ MainMenu(data : DataLoader)', '+ start() : void', '- navigationMenu() : void', '- findRoomMenu() : void',
           '- bookingMenu() : void', '- timetableMenu() : void', '- searchSortMenu() : void', '- shortestRoute() : void',
@@ -159,7 +159,7 @@ PAGES.push({
     { id: 'r_MinHeap', ref: true, name: 'MinHeap<T>', x: 1660, y: { below: 'r_Queue', gap: 12 }, w: 240 },
   ],
   pkgs: [
-    { id: 'p2ui', name: 'ui', fit: ['CampusSystem', 'MainMenu', 'ConsoleInput'] },
+    { id: 'p2ui', name: 'ui', fit: ['MainMenu', 'ConsoleInput'] },
     { id: 'p2svc', name: 'service', fit: ['DataLoader', 'CampusService', 'IdOrder', 'PopularityOrder'] },
     { id: 'p2algo', name: 'algo (page 4)', fit: ['r_Dijkstra', 'r_SearchResult', 'r_MergeSort'] },
     { id: 'p2ds', name: 'ds (page 3)', fit: ['r_Graph', 'r_MinHeap'] },
